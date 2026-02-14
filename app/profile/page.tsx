@@ -7,11 +7,17 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
-import { getTransactions, getReceipts, getSettings, saveSettings } from "@/lib/storage";
-import { getAccounts } from "@/lib/mock-data";
+import { getTransactions, getReceipts, getSettings, saveSettings, getAccounts } from "@/lib/storage";
+import type { ConnectedAccount } from "@/types";
 import { initializeData } from "@/lib/init-data";
 import { useToast } from "@/components/ui/toast";
-import { CheckCircle2, X, User, Building2, Bell, Shield, CreditCard, Link2, ClipboardList, FileText, Download } from "lucide-react";
+import { CheckCircle2, User, Building2, Bell, Shield, CreditCard, Link2, ClipboardList, FileText, Download } from "lucide-react";
+
+const defaultSettings = {
+  autoCategorization: true,
+  receiptInboxScanning: true,
+  showConfidenceScores: true,
+};
 
 interface SetupStep {
   id: string;
@@ -22,10 +28,10 @@ interface SetupStep {
 }
 
 export default function ProfilePage() {
-  const [settings, setSettings] = useState(getSettings());
+  const [settings, setSettings] = useState(defaultSettings);
   const [transactions, setTransactions] = useState<any[]>([]);
   const [receipts, setReceipts] = useState<any[]>([]);
-  const [accounts, setAccounts] = useState(getAccounts());
+  const [accounts, setAccounts] = useState<ConnectedAccount[]>([]);
   const { addToast } = useToast();
 
   useEffect(() => {
@@ -33,6 +39,7 @@ export default function ProfilePage() {
     setTransactions(getTransactions());
     setReceipts(getReceipts());
     setSettings(getSettings());
+    setAccounts(getAccounts());
   }, []);
 
   // Calculate setup progress

@@ -34,7 +34,7 @@ const Drawer = ({ open, onOpenChange, children, side = "right" }: DrawerProps) =
       />
       <div
         className={cn(
-          "fixed top-0 bottom-0 z-50 w-full max-w-2xl bg-background shadow-lg transition-transform duration-300",
+          "fixed top-0 bottom-0 z-50 flex w-full max-w-2xl flex-col bg-background shadow-lg transition-transform duration-300 min-h-0",
           side === "right" ? "right-0" : "left-0"
         )}
       >
@@ -47,7 +47,7 @@ const Drawer = ({ open, onOpenChange, children, side = "right" }: DrawerProps) =
 const DrawerHeader = ({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
   const context = React.useContext(DrawerContext);
   return (
-    <div className={cn("flex items-center justify-between border-b p-6", className)} {...props}>
+    <div className={cn("flex shrink-0 items-center justify-between border-b p-6", className)} {...props}>
       {children}
       {context && (
         <Button
@@ -81,8 +81,8 @@ const DrawerContext = React.createContext<{ onOpenChange: (open: boolean) => voi
 
 const DrawerContent = ({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
   return (
-    <div className={cn("flex flex-col h-full", className)} {...props}>
-      <div className="flex-1 overflow-y-auto px-6 pt-6 pb-6">{children}</div>
+    <div className={cn("flex min-h-0 flex-1 flex-col", className)} {...props}>
+      <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-6">{children}</div>
     </div>
   );
 };

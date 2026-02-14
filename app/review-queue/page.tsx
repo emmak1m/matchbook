@@ -17,7 +17,7 @@ import { initializeData } from "@/lib/init-data";
 import { formatCurrency, formatDate, formatDateShort } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
 import { Transaction } from "@/types";
-import { CheckCircle2, X, FileText, Tag, User, Split, Flag, Edit, Save } from "lucide-react";
+import { CheckCircle2, X, FileText, Tag, User, Split, Edit, Save } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 import { SplitTransactionModal } from "@/components/modals/split-transaction-modal";
 import { saveLearnedMapping } from "@/lib/storage";
@@ -38,6 +38,7 @@ function ReviewQueueContent() {
   const [editAmount, setEditAmount] = useState("");
   const [editDate, setEditDate] = useState("");
   const [editNotes, setEditNotes] = useState("");
+  const [editStatus, setEditStatus] = useState<"review" | "flagged">("review");
   const { addToast } = useToast();
   const categories = getCategories();
 
@@ -323,6 +324,15 @@ function ReviewQueueContent() {
                       onChange={(e) => setEditDate(e.target.value)}
                       className="mt-1 text-gray-500"
                     />
+                    <label className="text-sm font-medium text-gray-500 mt-3 block">Status</label>
+                    <Select
+                      value={editStatus}
+                      onChange={(e) => setEditStatus(e.target.value as "review" | "flagged")}
+                      className="mt-1 text-gray-500"
+                    >
+                      <option value="review">Review</option>
+                      <option value="flagged">Flagged</option>
+                    </Select>
                   </>
                 ) : (
                   <>
@@ -417,6 +427,7 @@ function ReviewQueueContent() {
                                 amount,
                                 date: new Date(editDate).toISOString().slice(0, 10),
                                 notes: editNotes || undefined,
+                                status: editStatus,
                               }
                             : t
                         );
@@ -449,6 +460,7 @@ function ReviewQueueContent() {
                         setEditAmount(selectedTransaction.amount.toString());
                         setEditDate(selectedTransaction.date.slice(0, 10));
                         setEditNotes(selectedTransaction.notes ?? "");
+                        setEditStatus(selectedTransaction.status === "reconciled" ? "review" : selectedTransaction.status);
                         setIsEditing(true);
                       }}
                     >
@@ -457,21 +469,6 @@ function ReviewQueueContent() {
                     </Button>
                     <Button variant="outline" size="icon" onClick={() => setIsSplitModalOpen(true)}>
                       <Split className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="icon"
-                      onClick={() => {
-                        const updated = transactions.map((t) =>
-                          t.id === selectedTransaction.id ? { ...t, status: "flagged" as const } : t
-                        );
-                        setTransactions(updated);
-                        saveTransactions(updated);
-                        setIsDrawerOpen(false);
-                        addToast({ title: "Transaction flagged", type: "success" });
-                      }}
-                    >
-                      <Flag className="h-4 w-4" />
                     </Button>
                   </>
                 )}

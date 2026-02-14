@@ -14,7 +14,7 @@ import { initializeData } from "@/lib/init-data";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
 import { Transaction } from "@/types";
-import { Search, Filter, CheckCircle2, Edit, Flag, Save } from "lucide-react";
+import { Search, Filter, CheckCircle2, Edit, Save } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 
 export default function TransactionsPage() {
@@ -31,6 +31,7 @@ export default function TransactionsPage() {
   const [editAmount, setEditAmount] = useState("");
   const [editDate, setEditDate] = useState("");
   const [editNotes, setEditNotes] = useState("");
+  const [editStatus, setEditStatus] = useState<"review" | "flagged">("review");
   const { addToast } = useToast();
   const categories = getCategories();
 
@@ -215,6 +216,15 @@ export default function TransactionsPage() {
                       onChange={(e) => setEditDate(e.target.value)}
                       className="mt-1 text-gray-500"
                     />
+                    <label className="text-sm font-medium text-gray-500 mt-3 block">Status</label>
+                    <Select
+                      value={editStatus}
+                      onChange={(e) => setEditStatus(e.target.value as "review" | "flagged")}
+                      className="mt-1 text-gray-500"
+                    >
+                      <option value="review">Review</option>
+                      <option value="flagged">Flagged</option>
+                    </Select>
                   </>
                 ) : (
                   <>
@@ -274,6 +284,7 @@ export default function TransactionsPage() {
                                 amount,
                                 date: new Date(editDate).toISOString().slice(0, 10),
                                 notes: editNotes || undefined,
+                                status: editStatus,
                               }
                             : t
                         );
@@ -317,14 +328,12 @@ export default function TransactionsPage() {
                         setEditAmount(selectedTransaction.amount.toString());
                         setEditDate(selectedTransaction.date.slice(0, 10));
                         setEditNotes(selectedTransaction.notes ?? "");
+                        setEditStatus(selectedTransaction.status === "reconciled" ? "review" : selectedTransaction.status);
                         setIsEditing(true);
                       }}
                     >
                       <Edit className="mr-2 h-4 w-4" />
                       Edit
-                    </Button>
-                    <Button variant="outline" size="icon">
-                      <Flag className="h-4 w-4" />
                     </Button>
                   </>
                 )}

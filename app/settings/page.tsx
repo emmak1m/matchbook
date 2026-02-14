@@ -8,17 +8,23 @@ import { Select } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { getAccounts } from "@/lib/mock-data";
-import { getRules, saveRules, getSettings, saveSettings, saveLearnedMapping } from "@/lib/storage";
+import { getRules, saveRules, getSettings, saveSettings, saveLearnedMapping, getAccounts, saveAccounts } from "@/lib/storage";
 import { getCategories } from "@/lib/mock-data";
 import { useToast } from "@/components/ui/toast";
-import { Rule } from "@/types";
+import { Rule, ConnectedAccount } from "@/types";
+import { initializeData } from "@/lib/init-data";
 import { Plus, Trash2, X } from "lucide-react";
 
+const defaultSettings = {
+  autoCategorization: true,
+  receiptInboxScanning: true,
+  showConfidenceScores: true,
+};
+
 export default function SettingsPage() {
-  const [accounts, setAccounts] = useState(getAccounts());
+  const [accounts, setAccounts] = useState<ConnectedAccount[]>([]);
   const [rules, setRules] = useState<Rule[]>([]);
-  const [settings, setSettings] = useState(getSettings());
+  const [settings, setSettings] = useState(defaultSettings);
   const [isRuleDialogOpen, setIsRuleDialogOpen] = useState(false);
   const [newRule, setNewRule] = useState({
     field: "vendor" as "vendor" | "amount" | "date",
@@ -30,8 +36,10 @@ export default function SettingsPage() {
   const categories = getCategories();
 
   useEffect(() => {
+    initializeData();
     setRules(getRules());
     setSettings(getSettings());
+    setAccounts(getAccounts());
   }, []);
 
   const handleToggleSetting = (key: keyof typeof settings) => {

@@ -7,20 +7,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { getTransactions, getReceipts } from "@/lib/storage";
-import { getAccounts } from "@/lib/mock-data";
+import { getAccounts } from "@/lib/storage";
 import { initializeData } from "@/lib/init-data";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { Transaction } from "@/types";
+import { Transaction, ConnectedAccount } from "@/types";
 
 export default function DashboardPage() {
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [receipts, setReceipts] = useState<any[]>([]);
-  const [accounts, setAccounts] = useState(getAccounts());
+  const [accounts, setAccounts] = useState<ConnectedAccount[]>([]);
 
   useEffect(() => {
     initializeData();
     setTransactions(getTransactions());
     setReceipts(getReceipts());
+    setAccounts(getAccounts());
   }, []);
 
   const itemsToReview = transactions.filter((t) => t.status === "review").length;

@@ -1,4 +1,4 @@
-import { Transaction, Receipt, Rule } from "@/types";
+import { Transaction, Receipt, Rule, ConnectedAccount } from "@/types";
 
 const STORAGE_KEYS = {
   transactions: "matchbook_transactions",
@@ -6,6 +6,7 @@ const STORAGE_KEYS = {
   rules: "matchbook_rules",
   learnedMappings: "matchbook_learned_mappings",
   settings: "matchbook_settings",
+  accounts: "matchbook_accounts",
 } as const;
 
 export interface LearnedMapping {
@@ -99,6 +100,17 @@ export function getSettings(): AppSettings {
 export function saveSettings(settings: AppSettings): void {
   if (typeof window === "undefined") return;
   localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings));
+}
+
+export function getAccounts(): ConnectedAccount[] {
+  if (typeof window === "undefined") return [];
+  const stored = localStorage.getItem(STORAGE_KEYS.accounts);
+  return stored ? JSON.parse(stored) : [];
+}
+
+export function saveAccounts(accounts: ConnectedAccount[]): void {
+  if (typeof window === "undefined") return;
+  localStorage.setItem(STORAGE_KEYS.accounts, JSON.stringify(accounts));
 }
 
 export function applyRulesToTransaction(transaction: Transaction): Transaction {

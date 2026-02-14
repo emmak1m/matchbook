@@ -1,7 +1,7 @@
 "use client";
 
-import { generateMockTransactions, generateMockReceipts, getAccounts } from "./mock-data";
-import { getTransactions, saveTransactions, getReceipts, saveReceipts } from "./storage";
+import { generateMockTransactions, generateMockReceipts, getAccounts as getMockAccounts } from "./mock-data";
+import { getTransactions, saveTransactions, getReceipts, saveReceipts, getAccounts, saveAccounts } from "./storage";
 
 export function initializeData() {
   if (typeof window === "undefined") return;
@@ -19,5 +19,11 @@ export function initializeData() {
     const transactions = getTransactions();
     const receipts = generateMockReceipts(transactions);
     saveReceipts(receipts);
+  }
+
+  // Initialize accounts if not exists
+  const existingAccounts = getAccounts();
+  if (existingAccounts.length === 0) {
+    saveAccounts(getMockAccounts());
   }
 }
