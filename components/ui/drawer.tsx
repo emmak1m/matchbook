@@ -51,8 +51,10 @@ const DrawerHeader = ({ className, children, ...props }: React.HTMLAttributes<HT
       {children}
       {context && (
         <Button
+          type="button"
           variant="ghost"
           size="icon"
+          aria-label="Close"
           onClick={() => context.onOpenChange(false)}
         >
           <X className="h-4 w-4" />
@@ -80,7 +82,7 @@ const DrawerContext = React.createContext<{ onOpenChange: (open: boolean) => voi
 const DrawerContent = ({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) => {
   return (
     <div className={cn("flex flex-col h-full", className)} {...props}>
-      <div className="flex-1 overflow-y-auto">{children}</div>
+      <div className="flex-1 overflow-y-auto px-6 pt-6 pb-6">{children}</div>
     </div>
   );
 };

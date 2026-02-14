@@ -81,11 +81,11 @@ export function TransactionTable({
             table.getRowModel().rows.map((row) => (
               <tr
                 key={row.id}
-                className="border-b transition-colors hover:bg-muted/50 cursor-pointer"
+                className="border-b transition-colors hover:bg-gray-100 cursor-pointer"
                 onClick={() => onRowClick?.(row.original)}
               >
                 {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="p-4 align-middle">
+                  <td key={cell.id} className="p-4 align-middle text-gray-900">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </td>
                 ))}

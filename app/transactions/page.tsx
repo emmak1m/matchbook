@@ -14,7 +14,7 @@ import { initializeData } from "@/lib/init-data";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { useToast } from "@/components/ui/toast";
 import { Transaction } from "@/types";
-import { Search, Filter, CheckCircle2, Edit, Flag } from "lucide-react";
+import { Search, Filter, CheckCircle2, Edit, Flag, Save } from "lucide-react";
 import type { ColumnDef } from "@tanstack/react-table";
 
 export default function TransactionsPage() {
@@ -26,6 +26,11 @@ export default function TransactionsPage() {
   const [dateTo, setDateTo] = useState("");
   const [selectedTransaction, setSelectedTransaction] = useState<Transaction | null>(null);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editVendor, setEditVendor] = useState("");
+  const [editAmount, setEditAmount] = useState("");
+  const [editDate, setEditDate] = useState("");
+  const [editNotes, setEditNotes] = useState("");
   const { addToast } = useToast();
   const categories = getCategories();
 
@@ -34,6 +39,10 @@ export default function TransactionsPage() {
     const txn = getTransactions().map(applyRulesToTransaction);
     setTransactions(txn);
   }, []);
+
+  useEffect(() => {
+    if (!isDrawerOpen) setIsEditing(false);
+  }, [isDrawerOpen]);
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((txn) => {
@@ -183,9 +192,37 @@ export default function TransactionsPage() {
           {selectedTransaction && (
             <div className="space-y-6">
               <div>
-                <h3 className="text-lg font-semibold">{selectedTransaction.vendor}</h3>
-                <p className="text-2xl font-bold mt-2">{formatCurrency(selectedTransaction.amount)}</p>
-                <p className="text-sm text-muted-foreground mt-1">{formatDate(selectedTransaction.date)}</p>
+                {isEditing ? (
+                  <>
+                    <label className="text-sm font-medium text-gray-500">Vendor</label>
+                    <Input
+                      value={editVendor}
+                      onChange={(e) => setEditVendor(e.target.value)}
+                      className="mt-1 text-gray-500"
+                    />
+                    <label className="text-sm font-medium text-gray-500 mt-3 block">Amount</label>
+                    <Input
+                      type="number"
+                      step="0.01"
+                      value={editAmount}
+                      onChange={(e) => setEditAmount(e.target.value)}
+                      className="mt-1 text-gray-500"
+                    />
+                    <label className="text-sm font-medium text-gray-500 mt-3 block">Date</label>
+                    <Input
+                      type="date"
+                      value={editDate}
+                      onChange={(e) => setEditDate(e.target.value)}
+                      className="mt-1 text-gray-500"
+                    />
+                  </>
+                ) : (
+                  <>
+                    <h3 className="text-lg font-semibold text-gray-500">{selectedTransaction.vendor}</h3>
+                    <p className="text-2xl font-bold mt-2 text-gray-400">{formatCurrency(selectedTransaction.amount)}</p>
+                    <p className="text-sm text-gray-300 mt-1">{formatDate(selectedTransaction.date)}</p>
+                  </>
+                )}
               </div>
 
               <div>
@@ -204,36 +241,93 @@ export default function TransactionsPage() {
                 </Select>
               </div>
 
-              {selectedTransaction.notes && (
-                <div>
-                  <label className="text-sm font-medium">Notes</label>
-                  <p className="text-sm text-muted-foreground mt-1">{selectedTransaction.notes}</p>
-                </div>
-              )}
+              <div>
+                <label className="text-sm font-medium">Notes</label>
+                {isEditing ? (
+                  <Input
+                    value={editNotes}
+                    onChange={(e) => setEditNotes(e.target.value)}
+                    placeholder="Add notes..."
+                    className="mt-1 text-gray-500"
+                  />
+                ) : (
+                  <p className="text-sm text-muted-foreground mt-1">{selectedTransaction.notes || "—"}</p>
+                )}
+              </div>
 
               <div className="flex gap-2 pt-4 border-t">
-                <Button
-                  onClick={() => {
-                    const updated = transactions.map((t) =>
-                      t.id === selectedTransaction.id ? { ...t, status: "reconciled" as const } : t
-                    );
-                    setTransactions(updated);
-                    saveTransactions(updated);
-                    setIsDrawerOpen(false);
-                    addToast({ title: "Transaction approved", type: "success" });
-                  }}
-                  className="flex-1"
-                >
-                  <CheckCircle2 className="mr-2 h-4 w-4" />
-                  Approve
-                </Button>
-                <Button variant="outline" className="flex-1">
-                  <Edit className="mr-2 h-4 w-4" />
-                  Edit
-                </Button>
-                <Button variant="outline" size="icon">
-                  <Flag className="h-4 w-4" />
-                </Button>
+                {isEditing ? (
+                  <>
+                    <Button
+                      className="flex-1"
+                      onClick={() => {
+                        const amount = parseFloat(editAmount);
+                        if (Number.isNaN(amount)) {
+                          addToast({ title: "Invalid amount", type: "error" });
+                          return;
+                        }
+                        const updated = transactions.map((t) =>
+                          t.id === selectedTransaction.id
+                            ? {
+                                ...t,
+                                vendor: editVendor,
+                                amount,
+                                date: new Date(editDate).toISOString().slice(0, 10),
+                                notes: editNotes || undefined,
+                              }
+                            : t
+                        );
+                        setTransactions(updated);
+                        saveTransactions(updated);
+                        const next = updated.find((t) => t.id === selectedTransaction.id) ?? selectedTransaction;
+                        setSelectedTransaction(next);
+                        setIsEditing(false);
+                        addToast({ title: "Changes saved", type: "success" });
+                      }}
+                    >
+                      <Save className="mr-2 h-4 w-4" />
+                      Save
+                    </Button>
+                    <Button variant="outline" className="flex-1" onClick={() => setIsEditing(false)}>
+                      Cancel
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button
+                      onClick={() => {
+                        const updated = transactions.map((t) =>
+                          t.id === selectedTransaction.id ? { ...t, status: "reconciled" as const } : t
+                        );
+                        setTransactions(updated);
+                        saveTransactions(updated);
+                        setIsDrawerOpen(false);
+                        addToast({ title: "Transaction approved", type: "success" });
+                      }}
+                      className="flex-1"
+                    >
+                      <CheckCircle2 className="mr-2 h-4 w-4" />
+                      Approve
+                    </Button>
+                    <Button
+                      variant="outline"
+                      className="flex-1"
+                      onClick={() => {
+                        setEditVendor(selectedTransaction.vendor);
+                        setEditAmount(selectedTransaction.amount.toString());
+                        setEditDate(selectedTransaction.date.slice(0, 10));
+                        setEditNotes(selectedTransaction.notes ?? "");
+                        setIsEditing(true);
+                      }}
+                    >
+                      <Edit className="mr-2 h-4 w-4" />
+                      Edit
+                    </Button>
+                    <Button variant="outline" size="icon">
+                      <Flag className="h-4 w-4" />
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           )}
